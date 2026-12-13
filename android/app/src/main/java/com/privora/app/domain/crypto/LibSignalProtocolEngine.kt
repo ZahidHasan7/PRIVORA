@@ -72,6 +72,7 @@ class LibSignalProtocolEngine(
         require(bundle.size == BUNDLE_FIELD_COUNT) { "Invitation contains an unsupported pre-key bundle." }
         keyValueStore.transaction {
             val decoded = bundle.map(com.privora.app.data.crypto.CryptoPrimitives::base64Decode)
+            val localAddress = SignalProtocolAddress(localName, DEVICE_ID)
             val remoteAddress = SignalProtocolAddress(remoteName, DEVICE_ID)
             val preKeyBundle = PreKeyBundle(
                 REGISTRATION_ID,
@@ -88,10 +89,7 @@ class LibSignalProtocolEngine(
             )
             SessionBuilder(
                 store,
-                store,
-                store,
-                store,
-                store,
+                localAddress,
                 remoteAddress,
             ).process(preKeyBundle)
         }
@@ -99,7 +97,7 @@ class LibSignalProtocolEngine(
 
     override suspend fun encrypt(localName: String, remoteName: String, plaintext: ByteArray): ByteArray =
         withContext(Dispatchers.IO) {
-            keyValueStore.transaction { encryptSync(remoteName, plaintext) }
+            keyValueStore.transaction { encryptSync(localName, remoteName, plaintext) }
         }
 
     suspend fun encryptAndCommit(
@@ -109,7 +107,7 @@ class LibSignalProtocolEngine(
         commitOutbox: (ByteArray) -> Unit,
     ): ByteArray = withContext(Dispatchers.IO) {
         keyValueStore.transaction {
-            val wireMessage = encryptSync(remoteName, plaintext)
+            val wireMessage = encryptSync(localName, remoteName, plaintext)
             commitOutbox(wireMessage)
             wireMessage
         }
@@ -117,7 +115,7 @@ class LibSignalProtocolEngine(
 
     override suspend fun decrypt(localName: String, remoteName: String, wireMessage: ByteArray): ByteArray =
         withContext(Dispatchers.IO) {
-            keyValueStore.transaction { decryptSync(remoteName, wireMessage) }
+            keyValueStore.transaction { decryptSync(localName, remoteName, wireMessage) }
         }
 
     suspend fun decryptAndCommit(
@@ -127,35 +125,31 @@ class LibSignalProtocolEngine(
         commitReceivedState: (ByteArray) -> Unit,
     ): ByteArray = withContext(Dispatchers.IO) {
         keyValueStore.transaction {
-            val plaintext = decryptSync(remoteName, wireMessage)
+            val plaintext = decryptSync(localName, remoteName, wireMessage)
             commitReceivedState(plaintext)
             plaintext
         }
     }
 
-    private fun encryptSync(remoteName: String, plaintext: ByteArray): ByteArray {
+    private fun encryptSync(localName: String, remoteName: String, plaintext: ByteArray): ByteArray {
+        val localAddress = SignalProtocolAddress(localName, DEVICE_ID)
         val remoteAddress = SignalProtocolAddress(remoteName, DEVICE_ID)
         check(store.containsSession(remoteAddress)) { "Secure session is not established yet." }
         val ciphertext = SessionCipher(
             store,
-            store,
-            store,
-            store,
-            store,
+            localAddress,
             remoteAddress,
         ).encrypt(plaintext)
         return byteArrayOf(ciphertext.type.toByte()) + ciphertext.serialize()
     }
 
-    private fun decryptSync(remoteName: String, wireMessage: ByteArray): ByteArray {
+    private fun decryptSync(localName: String, remoteName: String, wireMessage: ByteArray): ByteArray {
         require(wireMessage.size > 1) { "Encrypted message is empty or malformed." }
+        val localAddress = SignalProtocolAddress(localName, DEVICE_ID)
         val remoteAddress = SignalProtocolAddress(remoteName, DEVICE_ID)
         val cipher = SessionCipher(
             store,
-            store,
-            store,
-            store,
-            store,
+            localAddress,
             remoteAddress,
         )
         val type = wireMessage[0].toInt() and 0xff

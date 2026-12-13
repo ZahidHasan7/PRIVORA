@@ -267,7 +267,7 @@ internal class MainViewModel(application: Application) : AndroidViewModel(applic
                 statusMessage = when {
                     conversation.localCloseRequested -> "Closing conversation. Waiting for relay cleanup to finish."
                     conversation.isConnected -> "End-to-end encrypted session connected."
-                    conversation.localRole == ROLE_INVITER -> "Invitation is active. Waiting for the other device to join."
+                    conversation.localRole == "inviter" -> "Invitation is active. Waiting for the other device to join."
                     else -> "Secure pairing started. Waiting for the inviter to confirm the session."
                 },
                 statusIsError = false,
