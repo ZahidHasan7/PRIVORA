@@ -12,6 +12,7 @@ import org.signal.libsignal.protocol.state.PreKeyRecord
 import org.signal.libsignal.protocol.state.PreKeyStore
 import org.signal.libsignal.protocol.state.SessionRecord
 import org.signal.libsignal.protocol.state.SessionStore
+import org.signal.libsignal.protocol.state.SignalProtocolStore
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyStore
 import org.signal.libsignal.protocol.InvalidKeyIdException
@@ -21,7 +22,7 @@ import java.nio.ByteBuffer
 /** Persistent Signal stores. All serialized records are protected by the same device-bound AES-GCM file. */
 class PersistentSignalProtocolStore(
     private val keyValueStore: EncryptedKeyValueStore,
-) : IdentityKeyStore, SessionStore, PreKeyStore, SignedPreKeyStore, KyberPreKeyStore {
+) : SignalProtocolStore, IdentityKeyStore, SessionStore, PreKeyStore, SignedPreKeyStore, KyberPreKeyStore {
 
     private val identityKeyPair: IdentityKeyPair by lazy {
         val existing = keyValueStore.getBytes(KEY_LOCAL_IDENTITY)

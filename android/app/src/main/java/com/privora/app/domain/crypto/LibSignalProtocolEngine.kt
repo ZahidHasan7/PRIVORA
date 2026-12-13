@@ -89,11 +89,8 @@ class LibSignalProtocolEngine(
             )
             SessionBuilder(
                 store,
-                store,
-                store,
-                store,
-                remoteAddress,
                 localAddress,
+                remoteAddress,
             ).process(preKeyBundle)
         }
     }
@@ -140,10 +137,6 @@ class LibSignalProtocolEngine(
         check(store.containsSession(remoteAddress)) { "Secure session is not established yet." }
         val ciphertext = SessionCipher(
             store,
-            store,
-            store,
-            store,
-            store,
             localAddress,
             remoteAddress,
         ).encrypt(plaintext)
@@ -155,10 +148,6 @@ class LibSignalProtocolEngine(
         val localAddress = SignalProtocolAddress(localName, DEVICE_ID)
         val remoteAddress = SignalProtocolAddress(remoteName, DEVICE_ID)
         val cipher = SessionCipher(
-            store,
-            store,
-            store,
-            store,
             store,
             localAddress,
             remoteAddress,
