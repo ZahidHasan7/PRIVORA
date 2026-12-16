@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#172522</color>
+    <color name="muted_ink">#66756F</color>
+    <color name="canvas">#F5F7F4</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="primary">#1F5147</color>
+    <color name="accent">#D5E9DE</color>
+    <color name="border">#E1E8E2</color>
+    <color name="warning_background">#FFF3D9</color>
+    <color name="warning_ink">#79551A</color>
+    <color name="error_background">#FCE8E6</color>
+    <color name="error_ink">#9A302A</color>
+</resources>
